@@ -38,13 +38,18 @@ import com.kelompok1.sabrinajuicemobile.feature.menu.formatRupiah
 private val CheckoutForestGreen = Color(0xFF1B4332)
 private val CheckoutLeafGreen = Color(0xFF2D6A4F)
 private val CheckoutCream = Color(0xFFFFFAF5)
+private val CheckoutPaleMint = Color(0xFFE8F5EE)
 
 @Composable
 fun CheckoutScreen(
     products: List<MenuProduct>,
     quantities: Map<String, Int>,
     onBack: () -> Unit,
-    onContinue: () -> Unit
+    onSubmit: (
+        customerName: String,
+        whatsappNumber: String,
+        note: String
+    ) -> Unit
 ) {
     var customerName by rememberSaveable { mutableStateOf("") }
     var whatsappNumber by rememberSaveable { mutableStateOf("") }
@@ -177,11 +182,20 @@ fun CheckoutScreen(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                Text(
-                    text = "Backend belum terhubung. Tombol berikutnya hanya memeriksa form secara lokal; pesanan tidak dikirim.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = CheckoutLeafGreen
-                )
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = CheckoutPaleMint
+                    )
+                ) {
+                    Text(
+                        text = "Mode lokal: data ini hanya dipakai untuk melihat alur aplikasi. Pesanan belum dikirim ke toko dan nomor antrean belum dibuat.",
+                        modifier = Modifier.padding(16.dp),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = CheckoutForestGreen
+                    )
+                }
 
                 Spacer(modifier = Modifier.height(12.dp))
 
@@ -190,7 +204,11 @@ fun CheckoutScreen(
                         submitAttempted = true
 
                         if (customerName.isNotBlank()) {
-                            onContinue()
+                            onSubmit(
+                                customerName.trim(),
+                                whatsappNumber.trim(),
+                                orderNote.trim()
+                            )
                         }
                     },
                     modifier = Modifier.fillMaxWidth(),
@@ -198,7 +216,7 @@ fun CheckoutScreen(
                         containerColor = CheckoutForestGreen
                     )
                 ) {
-                    Text("Periksa data checkout")
+                    Text("Lihat konfirmasi lokal")
                 }
             }
         }
