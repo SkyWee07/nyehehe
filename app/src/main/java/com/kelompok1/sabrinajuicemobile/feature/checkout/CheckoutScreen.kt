@@ -13,15 +13,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,13 +30,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.kelompok1.sabrinajuicemobile.feature.menu.MenuProduct
 import com.kelompok1.sabrinajuicemobile.feature.menu.formatRupiah
-
-private val CheckoutForestGreen = Color(0xFF1B4332)
-private val CheckoutLeafGreen = Color(0xFF2D6A4F)
-private val CheckoutCream = Color(0xFFFFFAF5)
-private val CheckoutPaleMint = Color(0xFFE8F5EE)
+import com.kelompok1.sabrinajuicemobile.ui.components.AppPageHeader
+import com.kelompok1.sabrinajuicemobile.ui.components.DemoBanner
+import com.kelompok1.sabrinajuicemobile.ui.components.PrimaryActionButton
+import com.kelompok1.sabrinajuicemobile.ui.components.SabrinaRadius
+import com.kelompok1.sabrinajuicemobile.ui.components.SabrinaSpacing
+import com.kelompok1.sabrinajuicemobile.ui.theme.SabrinaColors
 
 @Composable
 fun CheckoutScreen(
@@ -56,40 +56,37 @@ fun CheckoutScreen(
     var orderNote by rememberSaveable { mutableStateOf("") }
     var submitAttempted by rememberSaveable { mutableStateOf(false) }
 
-    val itemCount = products.sumOf { product ->
-        quantities[product.id] ?: 0
-    }
-
+    val itemCount = products.sumOf { product -> quantities[product.id] ?: 0 }
     val totalRupiah = products.sumOf { product ->
         product.priceRupiah * (quantities[product.id] ?: 0)
     }
-
     val nameIsInvalid = submitAttempted && customerName.isBlank()
 
-    Scaffold(containerColor = CheckoutCream) { innerPadding ->
+    Scaffold(containerColor = SabrinaColors.Cream) { innerPadding ->
         if (products.isEmpty()) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(innerPadding)
-                    .padding(horizontal = 20.dp),
-                verticalArrangement = Arrangement.Center
+                    .padding(horizontal = SabrinaSpacing.X5),
+                verticalArrangement = Arrangement.spacedBy(SabrinaSpacing.X4)
             ) {
+                AppPageHeader(
+                    title = "Checkout",
+                    subtitle = "Ringkasan pesanan",
+                    backDescription = "Kembali ke keranjang",
+                    onBack = onBack
+                )
                 Text(
                     text = "Belum ada item untuk checkout.",
                     style = MaterialTheme.typography.titleMedium,
-                    color = CheckoutForestGreen
+                    color = SabrinaColors.ForestGreen
                 )
-
-                Button(
+                PrimaryActionButton(
+                    text = "Kembali ke keranjang",
                     onClick = onBack,
-                    modifier = Modifier.padding(top = 12.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = CheckoutForestGreen
-                    )
-                ) {
-                    Text("Kembali ke keranjang")
-                }
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
         } else {
             Column(
@@ -97,81 +94,48 @@ fun CheckoutScreen(
                     .fillMaxSize()
                     .padding(innerPadding)
                     .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 20.dp)
-                    .padding(bottom = 24.dp)
+                    .padding(horizontal = SabrinaSpacing.X5)
+                    .padding(bottom = SabrinaSpacing.X6)
             ) {
-                TextButton(
-                    onClick = onBack,
-                    contentPadding = PaddingValues(
-                        horizontal = 0.dp,
-                        vertical = 8.dp
-                    )
-                ) {
-                    Text(
-                        text = "← Kembali ke keranjang",
-                        color = CheckoutForestGreen
-                    )
-                }
-
-                Text(
-                    text = "Checkout",
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = CheckoutForestGreen
+                AppPageHeader(
+                    title = "Checkout",
+                    subtitle = "Periksa pesanan dan isi data pelanggan.",
+                    backDescription = "Kembali ke keranjang",
+                    onBack = onBack
                 )
 
-                Text(
-                    text = "Periksa pesanan dan isi data pelanggan.",
-                    modifier = Modifier.padding(top = 4.dp),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = CheckoutLeafGreen
-                )
+                DemoBanner()
+                Spacer(modifier = Modifier.height(SabrinaSpacing.X4))
 
-                Spacer(modifier = Modifier.height(16.dp))
-
-                OutlinedTextField(
+                CheckoutTextField(
                     value = customerName,
                     onValueChange = { customerName = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Nama pelanggan *") },
-                    singleLine = true,
+                    label = "Nama pelanggan *",
                     isError = nameIsInvalid,
-                    supportingText = {
-                        if (nameIsInvalid) {
-                            Text("Nama wajib diisi.")
-                        }
-                    },
-                    shape = RoundedCornerShape(16.dp)
+                    errorMessage = if (nameIsInvalid) "Nama wajib diisi." else null
                 )
 
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(SabrinaSpacing.X4))
 
-                OutlinedTextField(
+                CheckoutTextField(
                     value = whatsappNumber,
                     onValueChange = { whatsappNumber = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Nomor WhatsApp (opsional)") },
-                    placeholder = { Text("Contoh: 081234567890") },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Phone
-                    ),
-                    shape = RoundedCornerShape(16.dp)
+                    label = "Nomor WhatsApp (opsional)",
+                    placeholder = "Contoh: 081234567890",
+                    keyboardType = KeyboardType.Phone
                 )
 
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(SabrinaSpacing.X4))
 
-                OutlinedTextField(
+                CheckoutTextField(
                     value = orderNote,
                     onValueChange = { orderNote = it },
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Catatan (opsional)") },
-                    placeholder = { Text("Contoh: gula sedikit") },
-                    minLines = 3,
-                    shape = RoundedCornerShape(16.dp)
+                    label = "Catatan (opsional)",
+                    placeholder = "Contoh: gula sedikit",
+                    minLines = 3
                 )
 
-                Spacer(modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(SabrinaSpacing.X5))
 
                 OrderSummaryCard(
                     products = products,
@@ -180,29 +144,27 @@ fun CheckoutScreen(
                     totalRupiah = totalRupiah
                 )
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(SabrinaSpacing.X4))
 
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(18.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = CheckoutPaleMint
-                    )
+                    shape = RoundedCornerShape(SabrinaRadius.Card),
+                    colors = CardDefaults.cardColors(containerColor = SabrinaColors.PaleMint)
                 ) {
                     Text(
-                        text = "Mode lokal: data ini hanya dipakai untuk melihat alur aplikasi. Pesanan belum dikirim ke toko dan nomor antrean belum dibuat.",
-                        modifier = Modifier.padding(16.dp),
+                        text = "Mode demo lokal. Pesanan belum dikirim ke toko dan nomor antrean belum dibuat.",
+                        modifier = Modifier.padding(SabrinaSpacing.X4),
                         style = MaterialTheme.typography.bodySmall,
-                        color = CheckoutForestGreen
+                        color = SabrinaColors.ForestGreen
                     )
                 }
 
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(SabrinaSpacing.X4))
 
-                Button(
+                PrimaryActionButton(
+                    text = "Lihat konfirmasi lokal",
                     onClick = {
                         submitAttempted = true
-
                         if (customerName.isNotBlank()) {
                             onSubmit(
                                 customerName.trim(),
@@ -211,16 +173,63 @@ fun CheckoutScreen(
                             )
                         }
                     },
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = CheckoutForestGreen
-                    )
-                ) {
-                    Text("Lihat konfirmasi lokal")
-                }
+                    modifier = Modifier.fillMaxWidth()
+                )
             }
         }
     }
+}
+
+@Composable
+private fun CheckoutTextField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    placeholder: String? = null,
+    keyboardType: KeyboardType = KeyboardType.Text,
+    minLines: Int = 1,
+    isError: Boolean = false,
+    errorMessage: String? = null
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        modifier = Modifier.fillMaxWidth(),
+        label = { Text(label) },
+        placeholder = { if (placeholder != null) Text(placeholder) },
+        singleLine = minLines == 1,
+        minLines = minLines,
+        isError = isError,
+        keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+        supportingText = {
+            // Selalu sisakan satu baris bantuan agar layout tidak meloncat saat error muncul.
+            Text(
+                text = errorMessage ?: " ",
+                fontSize = 13.sp,
+                color = if (errorMessage != null) SabrinaColors.Error else Color.Transparent
+            )
+        },
+        shape = RoundedCornerShape(SabrinaRadius.Control),
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedTextColor = SabrinaColors.ForestGreen,
+            unfocusedTextColor = SabrinaColors.ForestGreen,
+            errorTextColor = SabrinaColors.ForestGreen,
+            focusedContainerColor = Color.White,
+            unfocusedContainerColor = Color.White,
+            errorContainerColor = Color.White,
+            focusedBorderColor = SabrinaColors.LeafGreen,
+            unfocusedBorderColor = SabrinaColors.MutedText,
+            errorBorderColor = SabrinaColors.Error,
+            focusedLabelColor = SabrinaColors.LeafGreen,
+            unfocusedLabelColor = SabrinaColors.MutedText,
+            errorLabelColor = SabrinaColors.Error,
+            focusedPlaceholderColor = SabrinaColors.MutedText,
+            unfocusedPlaceholderColor = SabrinaColors.MutedText,
+            errorSupportingTextColor = SabrinaColors.Error,
+            cursorColor = SabrinaColors.LeafGreen,
+            errorCursorColor = SabrinaColors.Error
+        )
+    )
 }
 
 @Composable
@@ -232,23 +241,21 @@ private fun OrderSummaryCard(
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(SabrinaRadius.Card),
         colors = CardDefaults.cardColors(containerColor = Color.White)
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            modifier = Modifier.padding(SabrinaSpacing.X4),
+            verticalArrangement = Arrangement.spacedBy(SabrinaSpacing.X3)
         ) {
             Text(
                 text = "Ringkasan pesanan",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = CheckoutForestGreen
+                color = SabrinaColors.ForestGreen
             )
-
             products.forEach { product ->
                 val quantity = quantities[product.id] ?: 0
-
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
@@ -257,34 +264,31 @@ private fun OrderSummaryCard(
                         text = "${product.name} × $quantity",
                         modifier = Modifier.weight(1f),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = CheckoutForestGreen
+                        color = SabrinaColors.ForestGreen
                     )
-
                     Text(
                         text = formatRupiah(product.priceRupiah * quantity),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = CheckoutForestGreen
+                        color = SabrinaColors.ForestGreen
                     )
                 }
             }
-
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 4.dp),
+                    .padding(top = SabrinaSpacing.X1),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
                     text = "$itemCount item",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = CheckoutLeafGreen
+                    color = SabrinaColors.LeafGreen
                 )
-
                 Text(
                     text = "Total ${formatRupiah(totalRupiah)}",
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.Bold,
-                    color = CheckoutForestGreen
+                    color = SabrinaColors.ForestGreen
                 )
             }
         }
