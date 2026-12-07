@@ -30,7 +30,6 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TextButtonDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -575,7 +574,7 @@ private fun ProductQuantityControl(
                     modifier = Modifier.semantics {
                         contentDescription = "Kurangi satu ${product.name}"
                     },
-                    colors = TextButtonDefaults.textButtonColors(
+                    colors = ButtonDefaults.textButtonColors(
                         contentColor = ForestGreen
                     )
                 ) {
@@ -598,7 +597,7 @@ private fun ProductQuantityControl(
                     modifier = Modifier.semantics {
                         contentDescription = "Tambah satu ${product.name}"
                     },
-                    colors = TextButtonDefaults.textButtonColors(
+                    colors = ButtonDefaults.textButtonColors(
                         contentColor = ForestGreen
                     )
                 ) {
@@ -630,39 +629,7 @@ private fun StoreInformationCard() {
                 text = "Informasi toko",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = ForestGarchlinux SabrinaJuice]$ git branch --show-current
-            frontend
-            [skyy@archlinux SabrinaJuice]$ git status
-            On branch frontend
-            Your branch is up to date with 'origin/frontend'.
-
-            Changes to be committed:
-            (use "git restore --staged <file>..." to unstage)
-            new file:   app/src/main/java/com/kelompok1/sabrinajuicemobile/CustomerApp.kt
-                    new file:   app/src/main/java/com/kelompok1/sabrinajuicemobile/feature/cart/CartScreen.kt
-                    new file:   app/src/main/java/com/kelompok1/sabrinajuicemobile/feature/checkout/CheckoutNotSentScreen.kt
-                    new file:   app/src/main/java/com/kelompok1/sabrinajuicemobile/feature/checkout/CheckoutScreen.kt
-                    new file:   app/src/main/java/com/kelompok1/sabrinajuicemobile/feature/menu/MenuMockData.kt
-                    new file:   app/src/main/java/com/kelompok1/sabrinajuicemobile/feature/menu/MenuScreen.kt
-                    new file:   app/src/main/java/com/kelompok1/sabrinajuicemobile/feature/menu/ShopInfo.kt
-
-                    Changes not staged for commit:
-            (use "git add <file>..." to update what will be committed)
-            (use "git restore <file>..." to discard changes in working directory)
-            modified:   app/src/main/java/com/kelompok1/sabrinajuicemobile/CustomerApp.kt
-            modified:   app/src/main/java/com/kelompok1/sabrinajuicemobile/MainActivity.kt
-            modified:   app/src/main/java/com/kelompok1/sabrinajuicemobile/feature/cart/CartScreen.kt
-            modified:   app/src/main/java/com/kelompok1/sabrinajuicemobile/feature/checkout/CheckoutNotSentScreen.kt
-            modified:   app/src/main/java/com/kelompok1/sabrinajuicemobile/feature/checkout/CheckoutScreen.kt
-            modified:   app/src/main/java/com/kelompok1/sabrinajuicemobile/feature/menu/MenuMockData.kt
-            modified:   app/src/main/java/com/kelompok1/sabrinajuicemobile/feature/menu/MenuScreen.kt
-            modified:   app/src/main/java/com/kelompok1/sabrinajuicemobile/feature/menu/ShopInfo.kt
-
-            Untracked files:
-            (use "git add <file>..." to include in what will be committed)
-            .idea/deviceManager.xml
-
-            [skyy@archlinux SabrinaJuice]$ reen
+                color = ForestGreen
             )
 
             StoreInfoRow(
