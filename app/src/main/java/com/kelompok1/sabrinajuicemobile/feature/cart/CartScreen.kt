@@ -269,7 +269,3 @@ private fun CartTotalPanel(
         }
     }
 }
-git add .
-git status --short
-git commit -m "style(cart): rapikan keranjang dan stepper"
-git push origin frontend
