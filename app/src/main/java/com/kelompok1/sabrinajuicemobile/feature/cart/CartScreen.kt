@@ -4,21 +4,30 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -26,10 +35,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.kelompok1.sabrinajuicemobile.feature.menu.MenuProduct
 import com.kelompok1.sabrinajuicemobile.feature.menu.formatRupiah
-
-private val CartForestGreen = Color(0xFF1B4332)
-private val CartLeafGreen = Color(0xFF2D6A4F)
-private val CartCream = Color(0xFFFFFAF5)
+import com.kelompok1.sabrinajuicemobile.ui.components.AppPageHeader
+import com.kelompok1.sabrinajuicemobile.ui.components.PrimaryActionButton
+import com.kelompok1.sabrinajuicemobile.ui.components.QuantityStepper
+import com.kelompok1.sabrinajuicemobile.ui.components.SabrinaRadius
+import com.kelompok1.sabrinajuicemobile.ui.components.SabrinaSpacing
+import com.kelompok1.sabrinajuicemobile.ui.theme.SabrinaColors
 
 @Composable
 fun CartScreen(
@@ -40,39 +51,35 @@ fun CartScreen(
     onRemove: (String) -> Unit,
     onCheckout: () -> Unit
 ) {
-    val itemCount = products.sumOf { product ->
-        quantities[product.id] ?: 0
-    }
-
+    val itemCount = products.sumOf { product -> quantities[product.id] ?: 0 }
     val totalRupiah = products.sumOf { product ->
         product.priceRupiah * (quantities[product.id] ?: 0)
     }
 
-    Scaffold(containerColor = CartCream) { innerPadding ->
+    Scaffold(
+        containerColor = SabrinaColors.Cream,
+        bottomBar = {
+            if (products.isNotEmpty()) {
+                CartTotalPanel(
+                    itemCount = itemCount,
+                    totalRupiah = totalRupiah,
+                    onCheckout = onCheckout
+                )
+            }
+        }
+    ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(horizontal = 20.dp)
+                .padding(horizontal = SabrinaSpacing.X5)
         ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 12.dp, bottom = 16.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                TextButton(onClick = onBack) {
-                    Text("← Menu", color = CartForestGreen)
-                }
-
-                Text(
-                    text = "Keranjang",
-                    modifier = Modifier.padding(start = 8.dp),
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = CartForestGreen
-                )
-            }
+            AppPageHeader(
+                title = "Keranjang",
+                subtitle = "Periksa pilihan minumanmu",
+                backDescription = "Kembali ke menu",
+                onBack = onBack
+            )
 
             if (products.isEmpty()) {
                 Column(
@@ -84,30 +91,31 @@ fun CartScreen(
                 ) {
                     Text(
                         text = "Keranjang masih kosong",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = CartForestGreen
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = SabrinaColors.ForestGreen
                     )
-
-                    Button(
+                    Text(
+                        text = "Pilih minuman dari menu untuk mulai memesan.",
+                        modifier = Modifier.padding(top = SabrinaSpacing.X2),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = SabrinaColors.MutedText
+                    )
+                    PrimaryActionButton(
+                        text = "Lihat menu",
                         onClick = onBack,
-                        modifier = Modifier.padding(top = 12.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = CartForestGreen
-                        )
-                    ) {
-                        Text("Kembali ke menu")
-                    }
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = SabrinaSpacing.X4)
+                    )
                 }
             } else {
                 LazyColumn(
                     modifier = Modifier.weight(1f),
-                    contentPadding = PaddingValues(vertical = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    contentPadding = PaddingValues(vertical = SabrinaSpacing.X2),
+                    verticalArrangement = Arrangement.spacedBy(SabrinaSpacing.X3)
                 ) {
-                    items(
-                        items = products,
-                        key = { product -> product.id }
-                    ) { product ->
+                    items(items = products, key = { product -> product.id }) { product ->
                         CartProductRow(
                             product = product,
                             quantity = quantities[product.id] ?: 0,
@@ -116,12 +124,6 @@ fun CartScreen(
                         )
                     }
                 }
-
-                CartTotalPanel(
-                    itemCount = itemCount,
-                    totalRupiah = totalRupiah,
-                    onCheckout = onCheckout
-                )
             }
         }
     }
@@ -134,58 +136,85 @@ private fun CartProductRow(
     onAdd: () -> Unit,
     onRemove: () -> Unit
 ) {
+    var showRemoveConfirmation by remember(product.id) { mutableStateOf(false) }
+
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(SabrinaRadius.Card),
         colors = CardDefaults.cardColors(containerColor = Color.White)
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(modifier = Modifier.padding(SabrinaSpacing.X4)) {
             Text(
                 text = product.name,
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
-                color = CartForestGreen
+                color = SabrinaColors.ForestGreen
             )
-
             Text(
                 text = "${formatRupiah(product.priceRupiah)} per item",
-                modifier = Modifier.padding(top = 4.dp),
+                modifier = Modifier.padding(top = SabrinaSpacing.X1),
                 style = MaterialTheme.typography.bodyMedium,
-                color = CartLeafGreen
+                color = SabrinaColors.LeafGreen
             )
-
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 8.dp),
+                    .padding(top = SabrinaSpacing.X2),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = "Subtotal: ${
-                        formatRupiah(product.priceRupiah * quantity)
-                    }",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = CartForestGreen
-                )
-
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = onRemove) {
-                        Text("−", color = CartForestGreen)
-                    }
-
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = quantity.toString(),
-                        color = CartForestGreen,
-                        fontWeight = FontWeight.Bold
+                        text = "Subtotal",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = SabrinaColors.MutedText
                     )
-
-                    TextButton(onClick = onAdd) {
-                        Text("+", color = CartForestGreen)
-                    }
+                    Text(
+                        text = formatRupiah(product.priceRupiah * quantity),
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = SabrinaColors.ForestGreen
+                    )
                 }
+                QuantityStepper(
+                    quantity = quantity,
+                    onDecrement = {
+                        if (quantity <= 1) showRemoveConfirmation = true else onRemove()
+                    },
+                    onIncrement = onAdd,
+                    decrementDescription = if (quantity <= 1) {
+                        "Hapus ${product.name} dari keranjang"
+                    } else {
+                        "Kurangi satu ${product.name}"
+                    },
+                    incrementDescription = "Tambah satu ${product.name}"
+                )
             }
         }
+    }
+
+    if (showRemoveConfirmation) {
+        AlertDialog(
+            onDismissRequest = { showRemoveConfirmation = false },
+            title = { Text("Hapus item?") },
+            text = { Text("${product.name} akan dihapus dari keranjang.") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showRemoveConfirmation = false
+                        onRemove()
+                    }
+                ) {
+                    Text("Hapus", color = SabrinaColors.Error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showRemoveConfirmation = false }) {
+                    Text("Batal", color = SabrinaColors.ForestGreen)
+                }
+            },
+            containerColor = SabrinaColors.Cream
+        )
     }
 }
 
@@ -198,44 +227,49 @@ private fun CartTotalPanel(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = 8.dp, bottom = 16.dp),
-        shape = RoundedCornerShape(20.dp),
+            .windowInsetsPadding(WindowInsets.navigationBars)
+            .padding(horizontal = SabrinaSpacing.X5, vertical = SabrinaSpacing.X2),
+        shape = RoundedCornerShape(SabrinaRadius.Card),
         colors = CardDefaults.cardColors(containerColor = Color.White)
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            modifier = Modifier.padding(SabrinaSpacing.X4),
+            verticalArrangement = Arrangement.spacedBy(SabrinaSpacing.X2)
         ) {
             Text(
                 text = "$itemCount item di keranjang",
                 style = MaterialTheme.typography.bodyMedium,
-                color = CartLeafGreen
+                color = SabrinaColors.LeafGreen
             )
-
-            Text(
-                text = "Total sementara",
-                style = MaterialTheme.typography.titleMedium,
-                color = CartForestGreen
-            )
-
-            Text(
-                text = formatRupiah(totalRupiah),
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                color = CartForestGreen
-            )
-
-            Button(
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Total sementara",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = SabrinaColors.ForestGreen
+                )
+                Text(
+                    text = formatRupiah(totalRupiah),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = SabrinaColors.ForestGreen
+                )
+            }
+            PrimaryActionButton(
+                text = "Lanjut ke checkout",
                 onClick = onCheckout,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = 4.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = CartForestGreen
-                )
-            ) {
-                Text("Lanjut ke checkout")
-            }
+                    .padding(top = SabrinaSpacing.X1)
+            )
         }
     }
 }
+git add .
+git status --short
+git commit -m "style(cart): rapikan keranjang dan stepper"
+git push origin frontend
