@@ -2,108 +2,107 @@ package com.kelompok1.sabrinajuicemobile.feature.checkout
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-
-private val NoticeForestGreen = Color(0xFF1B4332)
-private val NoticeLeafGreen = Color(0xFF2D6A4F)
-private val NoticeCream = Color(0xFFFFFAF5)
+import com.kelompok1.sabrinajuicemobile.ui.components.AppPageHeader
+import com.kelompok1.sabrinajuicemobile.ui.components.PrimaryActionButton
+import com.kelompok1.sabrinajuicemobile.ui.components.SabrinaRadius
+import com.kelompok1.sabrinajuicemobile.ui.components.SabrinaSpacing
+import com.kelompok1.sabrinajuicemobile.ui.theme.SabrinaColors
 
 @Composable
 fun CheckoutNotSentScreen(
     onBackToCart: () -> Unit,
     onBackToMenu: () -> Unit
 ) {
-    Scaffold(containerColor = NoticeCream) { innerPadding ->
+    Scaffold(
+        containerColor = SabrinaColors.Cream,
+        bottomBar = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .windowInsetsPadding(WindowInsets.navigationBars)
+                    .padding(horizontal = SabrinaSpacing.X5)
+                    .padding(bottom = SabrinaSpacing.X4),
+                verticalArrangement = Arrangement.spacedBy(SabrinaSpacing.X3)
+            ) {
+                PrimaryActionButton(
+                    text = "Kembali ke keranjang",
+                    onClick = onBackToCart,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedButton(
+                    onClick = onBackToMenu,
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(SabrinaRadius.Control)
+                ) {
+                    Text("Kembali ke menu", color = SabrinaColors.ForestGreen)
+                }
+            }
+        }
+    ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
-                .padding(horizontal = 24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+                .padding(horizontal = SabrinaSpacing.X5, vertical = SabrinaSpacing.X3),
+            verticalArrangement = Arrangement.spacedBy(SabrinaSpacing.X4)
         ) {
+            AppPageHeader(
+                title = "Checkout",
+                subtitle = "Status pengiriman data",
+                backDescription = "Kembali ke keranjang",
+                onBack = onBackToCart
+            )
             Text(
                 text = "Data checkout sudah diperiksa",
-                style = MaterialTheme.typography.headlineSmall,
+                style = androidx.compose.material3.MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
-                color = NoticeForestGreen,
-                textAlign = TextAlign.Center
+                color = SabrinaColors.ForestGreen
             )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
             Card(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(24.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White)
+                shape = RoundedCornerShape(SabrinaRadius.Card),
+                colors = CardDefaults.cardColors(containerColor = SabrinaColors.PaleCoral)
             ) {
                 Column(
-                    modifier = Modifier.padding(20.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
+                    modifier = Modifier.padding(SabrinaSpacing.X5),
+                    verticalArrangement = Arrangement.spacedBy(SabrinaSpacing.X2)
                 ) {
                     Text(
                         text = "Pesanan belum dikirim",
-                        style = MaterialTheme.typography.titleLarge,
+                        style = androidx.compose.material3.MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold,
-                        color = NoticeForestGreen,
-                        textAlign = TextAlign.Center
+                        color = SabrinaColors.Error
                     )
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
                     Text(
                         text = "Backend belum terhubung. Belum ada pesanan atau nomor antrean yang dibuat.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = NoticeLeafGreen,
-                        textAlign = TextAlign.Center
+                        style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
+                        color = SabrinaColors.ForestGreen
                     )
                 }
             }
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            Button(
-                onClick = onBackToCart,
-                modifier = Modifier.fillMaxWidth(),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = NoticeForestGreen
-                )
-            ) {
-                Text("Kembali ke keranjang")
-            }
-
-            OutlinedButton(
-                onClick = onBackToMenu,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 8.dp),
-                shape = RoundedCornerShape(16.dp)
-            ) {
-                Text(
-                    text = "Kembali ke menu",
-                    color = NoticeForestGreen
-                )
-            }
+            Text(
+                text = "Setelah API tersedia, checkout akan mengirim pesanan dan menampilkan hasil dari server.",
+                style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
+                color = SabrinaColors.MutedText,
+                textAlign = TextAlign.Start
+            )
         }
     }
 }
