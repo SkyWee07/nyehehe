@@ -44,16 +44,19 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.kelompok1.sabrinajuicemobile.feature.menu.ShopInfo
+import com.kelompok1.sabrinajuicemobile.ui.components.DemoBanner
+import com.kelompok1.sabrinajuicemobile.ui.components.PrimaryActionButton
+import com.kelompok1.sabrinajuicemobile.ui.components.QuantityStepper
+import com.kelompok1.sabrinajuicemobile.ui.components.SabrinaRadius
+import com.kelompok1.sabrinajuicemobile.ui.components.SabrinaSpacing
+import com.kelompok1.sabrinajuicemobile.ui.theme.SabrinaColors
 import java.text.NumberFormat
 import java.util.Locale
-
-private val ForestGreen = Color(0xFF1B4332)
-private val LeafGreen = Color(0xFF2D6A4F)
-private val MintGreen = Color(0xFF52B788)
-private val Cream = Color(0xFFFFFAF5)
-private val Coral = Color(0xFFF4845F)
-private val PaleMint = Color(0xFFE8F5EE)
 
 @Composable
 fun MenuScreen(
@@ -62,30 +65,18 @@ fun MenuScreen(
     onRemove: (String) -> Unit,
     onOpenCart: () -> Unit
 ) {
-    val categories = listOf(
-        "Semua",
-        "Teh",
-        "Jeruk",
-        "Jus Buah",
-        "Susu",
-        "Spesial"
-    )
+    val categories = listOf("Semua", "Teh", "Jeruk", "Jus Buah", "Susu", "Spesial")
 
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var selectedCategory by rememberSaveable { mutableStateOf("Semua") }
 
     val filteredProducts = remember(searchQuery, selectedCategory) {
         mockMenuProducts.filter { product ->
-            val matchesCategory =
-                selectedCategory == "Semua" ||
-                        product.category == selectedCategory
-
+            val matchesCategory = selectedCategory == "Semua" || product.category == selectedCategory
             val query = searchQuery.trim()
-            val matchesSearch =
-                query.isBlank() ||
-                        product.name.contains(query, ignoreCase = true) ||
-                        product.description.contains(query, ignoreCase = true)
-
+            val matchesSearch = query.isBlank() ||
+                    product.name.contains(query, ignoreCase = true) ||
+                    product.description.contains(query, ignoreCase = true)
             matchesCategory && matchesSearch
         }
     }
@@ -96,7 +87,7 @@ fun MenuScreen(
     }
 
     Scaffold(
-        containerColor = Cream,
+        containerColor = SabrinaColors.Cream,
         bottomBar = {
             if (cartItemCount > 0) {
                 CartSummaryBar(
@@ -112,16 +103,15 @@ fun MenuScreen(
                 .fillMaxSize()
                 .padding(innerPadding),
             contentPadding = PaddingValues(
-                start = 18.dp,
-                top = 16.dp,
-                end = 18.dp,
-                bottom = 24.dp
+                start = SabrinaSpacing.X5,
+                top = SabrinaSpacing.X4,
+                end = SabrinaSpacing.X5,
+                // Scaffold reserves the bottom-bar area; this extra space keeps the last card clear.
+                bottom = SabrinaSpacing.X4
             ),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+            verticalArrangement = Arrangement.spacedBy(SabrinaSpacing.X3)
         ) {
-            item {
-                MenuHero()
-            }
+            item { MenuHero() }
 
             item {
                 ProductSearchField(
@@ -143,7 +133,7 @@ fun MenuScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = 2.dp),
+                        .padding(top = SabrinaSpacing.X1),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -152,38 +142,22 @@ fun MenuScreen(
                             text = "Menu untukmu",
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
-                            color = ForestGreen
+                            color = SabrinaColors.ForestGreen
                         )
-
                         Text(
                             text = "${filteredProducts.size} pilihan",
                             style = MaterialTheme.typography.bodySmall,
-                            color = LeafGreen
+                            color = SabrinaColors.LeafGreen
                         )
                     }
-
-                    Text(
-                        text = "DATA CONTOH",
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(50))
-                            .background(PaleMint)
-                            .padding(horizontal = 10.dp, vertical = 6.dp),
-                        style = MaterialTheme.typography.labelSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = ForestGreen
-                    )
+                    DemoBanner()
                 }
             }
 
             if (filteredProducts.isEmpty()) {
-                item {
-                    EmptySearchResult()
-                }
+                item { EmptySearchResult() }
             } else {
-                items(
-                    items = filteredProducts,
-                    key = { product -> product.id }
-                ) { product ->
+                items(items = filteredProducts, key = { product -> product.id }) { product ->
                     MenuProductCard(
                         product = product,
                         quantity = quantities[product.id] ?: 0,
@@ -193,16 +167,13 @@ fun MenuScreen(
                 }
             }
 
-            item {
-                StoreInformationCard()
-            }
-
+            item { StoreInformationCard() }
             item {
                 Text(
                     text = "Menu dan ketersediaan pada prototipe ini masih menggunakan data contoh.",
-                    modifier = Modifier.padding(horizontal = 4.dp),
+                    modifier = Modifier.padding(horizontal = SabrinaSpacing.X1),
                     style = MaterialTheme.typography.bodySmall,
-                    color = LeafGreen
+                    color = SabrinaColors.MutedText
                 )
             }
         }
@@ -216,8 +187,8 @@ private fun MenuHero() {
             .fillMaxWidth()
             .clip(RoundedCornerShape(28.dp))
             .background(
-                brush = Brush.linearGradient(
-                    colors = listOf(ForestGreen, LeafGreen)
+                Brush.linearGradient(
+                    colors = listOf(SabrinaColors.ForestGreen, SabrinaColors.LeafGreen)
                 )
             )
     ) {
@@ -225,56 +196,49 @@ private fun MenuHero() {
             modifier = Modifier
                 .size(150.dp)
                 .align(Alignment.TopEnd)
-                .padding(12.dp)
+                .padding(SabrinaSpacing.X3)
                 .clip(CircleShape)
                 .background(Color.White.copy(alpha = 0.08f))
         )
-
         Box(
             modifier = Modifier
                 .size(78.dp)
                 .align(Alignment.BottomEnd)
-                .padding(8.dp)
+                .padding(SabrinaSpacing.X2)
                 .clip(CircleShape)
-                .background(MintGreen.copy(alpha = 0.30f))
+                .background(SabrinaColors.MintGreen.copy(alpha = 0.30f))
         )
-
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 22.dp, vertical = 22.dp)
+                .padding(horizontal = SabrinaSpacing.X5, vertical = SabrinaSpacing.X5)
         ) {
             Text(
                 text = "SABRINA JUICE",
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Bold,
-                color = Color.White.copy(alpha = 0.82f)
+                color = Color.White.copy(alpha = 0.90f)
             )
-
-            Spacer(modifier = Modifier.height(8.dp))
-
+            Spacer(modifier = Modifier.height(SabrinaSpacing.X2))
             Text(
                 text = "Segarkan harimu.",
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold,
                 color = Color.White
             )
-
             Text(
                 text = "Pilih minuman favoritmu dari menu kami.",
-                modifier = Modifier.padding(top = 6.dp),
+                modifier = Modifier.padding(top = SabrinaSpacing.X1),
                 style = MaterialTheme.typography.bodyMedium,
-                color = Color.White.copy(alpha = 0.90f)
+                color = Color.White
             )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
+            Spacer(modifier = Modifier.height(SabrinaSpacing.X4))
             Text(
                 text = "BUKA  •  ${ShopInfo.operatingHours}",
                 modifier = Modifier
-                    .clip(RoundedCornerShape(50))
-                    .background(Color.White.copy(alpha = 0.14f))
-                    .padding(horizontal = 12.dp, vertical = 7.dp),
+                    .clip(RoundedCornerShape(SabrinaRadius.Pill))
+                    .background(Color.White.copy(alpha = 0.16f))
+                    .padding(horizontal = SabrinaSpacing.X3, vertical = 7.dp),
                 style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = Color.White
@@ -296,21 +260,28 @@ private fun ProductSearchField(
         label = { Text("Cari minuman") },
         placeholder = { Text("Ketik nama produk") },
         singleLine = true,
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(SabrinaRadius.Control),
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         trailingIcon = {
             if (value.isNotEmpty()) {
                 TextButton(
                     onClick = onClear,
-                    contentPadding = PaddingValues(horizontal = 10.dp)
+                    contentPadding = PaddingValues(horizontal = SabrinaSpacing.X2)
                 ) {
-                    Text("Hapus")
+                    Text("Hapus", color = SabrinaColors.ForestGreen)
                 }
             }
         },
         colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = LeafGreen,
-            focusedLabelColor = LeafGreen,
-            cursorColor = LeafGreen,
+            focusedTextColor = SabrinaColors.ForestGreen,
+            unfocusedTextColor = SabrinaColors.ForestGreen,
+            focusedBorderColor = SabrinaColors.LeafGreen,
+            unfocusedBorderColor = SabrinaColors.MutedText,
+            focusedLabelColor = SabrinaColors.LeafGreen,
+            unfocusedLabelColor = SabrinaColors.MutedText,
+            focusedPlaceholderColor = SabrinaColors.MutedText,
+            unfocusedPlaceholderColor = SabrinaColors.MutedText,
+            cursorColor = SabrinaColors.LeafGreen,
             unfocusedContainerColor = Color.White,
             focusedContainerColor = Color.White
         )
@@ -323,28 +294,25 @@ private fun CategorySelector(
     selectedCategory: String,
     onCategorySelected: (String) -> Unit
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(SabrinaSpacing.X2)) {
         Text(
             text = "Kategori",
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
-            color = ForestGreen
+            color = SabrinaColors.ForestGreen
         )
-
-        LazyRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(SabrinaSpacing.X2)) {
             items(categories) { category ->
                 FilterChip(
                     selected = selectedCategory == category,
                     onClick = { onCategorySelected(category) },
                     label = { Text(category) },
-                    shape = RoundedCornerShape(50),
+                    shape = RoundedCornerShape(SabrinaRadius.Pill),
                     colors = FilterChipDefaults.filterChipColors(
                         containerColor = Color.White,
-                        labelColor = ForestGreen,
-                        selectedContainerColor = MintGreen.copy(alpha = 0.28f),
-                        selectedLabelColor = ForestGreen
+                        labelColor = SabrinaColors.ForestGreen,
+                        selectedContainerColor = SabrinaColors.PaleMint,
+                        selectedLabelColor = SabrinaColors.ForestGreen
                     )
                 )
             }
@@ -356,27 +324,26 @@ private fun CategorySelector(
 private fun EmptySearchResult() {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(22.dp),
+        shape = RoundedCornerShape(SabrinaRadius.Card),
         colors = CardDefaults.cardColors(containerColor = Color.White)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 26.dp),
+                .padding(horizontal = SabrinaSpacing.X5, vertical = 26.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
                 text = "Belum ada yang cocok",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = ForestGreen
+                color = SabrinaColors.ForestGreen
             )
-
             Text(
                 text = "Coba kata pencarian atau kategori lain.",
-                modifier = Modifier.padding(top = 6.dp),
+                modifier = Modifier.padding(top = SabrinaSpacing.X1),
                 style = MaterialTheme.typography.bodyMedium,
-                color = LeafGreen
+                color = SabrinaColors.LeafGreen
             )
         }
     }
@@ -391,67 +358,58 @@ private fun MenuProductCard(
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(SabrinaRadius.Card),
         colors = CardDefaults.cardColors(containerColor = Color.White)
     ) {
-        Column(modifier = Modifier.padding(12.dp)) {
-            ProductArtworkPlaceholder(
-                category = product.category,
-                productName = product.name
-            )
-
+        Column(modifier = Modifier.padding(SabrinaSpacing.X3)) {
+            ProductArtworkPlaceholder(category = product.category)
             Column(
                 modifier = Modifier.padding(
-                    start = 4.dp,
-                    top = 12.dp,
-                    end = 4.dp,
-                    bottom = 4.dp
+                    start = SabrinaSpacing.X1,
+                    top = SabrinaSpacing.X3,
+                    end = SabrinaSpacing.X1,
+                    bottom = SabrinaSpacing.X1
                 )
             ) {
                 Text(
-                    text = product.category.uppercase(Locale("id", "ID")),
+                    text = product.category.uppercase(Locale.forLanguageTag("id-ID")),
                     style = MaterialTheme.typography.labelSmall,
                     fontWeight = FontWeight.Bold,
-                    color = LeafGreen
+                    color = SabrinaColors.LeafGreen
                 )
-
                 Text(
                     text = product.name,
-                    modifier = Modifier.padding(top = 4.dp),
+                    modifier = Modifier.padding(top = SabrinaSpacing.X1),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = ForestGreen
+                    color = SabrinaColors.ForestGreen
                 )
-
                 Text(
                     text = product.description,
-                    modifier = Modifier.padding(top = 4.dp),
+                    modifier = Modifier.padding(top = SabrinaSpacing.X1),
                     style = MaterialTheme.typography.bodySmall,
-                    color = Color(0xFF575757)
+                    color = SabrinaColors.MutedText
                 )
-
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = 12.dp),
+                        .padding(top = SabrinaSpacing.X3),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column {
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = "Harga",
                             style = MaterialTheme.typography.labelSmall,
-                            color = LeafGreen
+                            color = SabrinaColors.LeafGreen
                         )
-
                         Text(
                             text = formatRupiah(product.priceRupiah),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = ForestGreen
+                            color = SabrinaColors.ForestGreen
                         )
                     }
-
                     ProductQuantityControl(
                         product = product,
                         quantity = quantity,
@@ -465,63 +423,37 @@ private fun MenuProductCard(
 }
 
 @Composable
-private fun ProductArtworkPlaceholder(
-    category: String,
-    productName: String
-) {
+private fun ProductArtworkPlaceholder(category: String) {
     val artworkColors = when (category) {
-        "Teh" -> listOf(Color(0xFFB7D9A8), Color(0xFFE6F0C9))
-        "Jeruk" -> listOf(Color(0xFFF6B46B), Color(0xFFFFE0A8))
-        "Susu" -> listOf(Color(0xFFE7D8B9), Color(0xFFFFF0D7))
-        "Spesial" -> listOf(Color(0xFFF49B7B), Color(0xFFFFD1A8))
-        else -> listOf(Color(0xFF8ECF9B), Color(0xFFD7EAB0))
+        "Teh" -> listOf(SabrinaColors.TeaArtworkStart, SabrinaColors.TeaArtworkEnd)
+        "Jeruk" -> listOf(SabrinaColors.CitrusArtworkStart, SabrinaColors.CitrusArtworkEnd)
+        "Susu" -> listOf(SabrinaColors.MilkArtworkStart, SabrinaColors.MilkArtworkEnd)
+        "Spesial" -> listOf(SabrinaColors.SpecialArtworkStart, SabrinaColors.SpecialArtworkEnd)
+        else -> listOf(SabrinaColors.FruitArtworkStart, SabrinaColors.FruitArtworkEnd)
+    }
+    val drinkSymbol = when (category) {
+        "Teh" -> "🧋"
+        "Jeruk" -> "🍊"
+        "Susu" -> "🥛"
+        else -> "🥤"
     }
 
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(138.dp)
-            .clip(RoundedCornerShape(18.dp))
-            .background(Brush.linearGradient(artworkColors))
+            .height(104.dp)
+            .clip(RoundedCornerShape(SabrinaRadius.Card))
+            .background(Brush.linearGradient(artworkColors)),
+        contentAlignment = Alignment.Center
     ) {
         Box(
             modifier = Modifier
-                .size(104.dp)
+                .size(88.dp)
                 .align(Alignment.CenterEnd)
-                .padding(end = 12.dp)
                 .clip(CircleShape)
                 .background(Color.White.copy(alpha = 0.28f))
         )
-
-        Box(
-            modifier = Modifier
-                .size(62.dp)
-                .align(Alignment.CenterEnd)
-                .padding(end = 34.dp)
-                .clip(CircleShape)
-                .background(Color.White.copy(alpha = 0.38f))
-        )
-
-        Column(
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .padding(14.dp)
-        ) {
-            Text(
-                text = "AREA FOTO PRODUK",
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.Bold,
-                color = ForestGreen.copy(alpha = 0.76f)
-            )
-
-            Text(
-                text = productName,
-                modifier = Modifier.padding(top = 3.dp),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-                color = ForestGreen
-            )
-        }
+        Text(text = drinkSymbol, fontSize = 52.sp)
     }
 }
 
@@ -537,148 +469,83 @@ private fun ProductQuantityControl(
             Text(
                 text = "Habis",
                 modifier = Modifier
-                    .clip(RoundedCornerShape(50))
-                    .background(Color(0xFFFFE9E2))
-                    .padding(horizontal = 14.dp, vertical = 9.dp),
+                    .clip(RoundedCornerShape(SabrinaRadius.Pill))
+                    .background(SabrinaColors.PaleCoral)
+                    .padding(horizontal = SabrinaSpacing.X3, vertical = SabrinaSpacing.X2),
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Bold,
-                color = Color(0xFF9C3D2A)
+                color = SabrinaColors.Error
             )
         }
-
         quantity == 0 -> {
-            Button(
-                onClick = onAdd,
-                contentPadding = PaddingValues(
-                    horizontal = 18.dp,
-                    vertical = 10.dp
-                ),
-                shape = RoundedCornerShape(14.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = ForestGreen
-                )
-            ) {
-                Text(
-                    text = "Tambah",
-                    fontWeight = FontWeight.SemiBold
-                )
-            }
+            PrimaryActionButton(text = "Tambah", onClick = onAdd)
         }
-
         else -> {
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                TextButton(
-                    onClick = onRemove,
-                    modifier = Modifier.semantics {
-                        contentDescription = "Kurangi satu ${product.name}"
-                    },
-                    colors = ButtonDefaults.textButtonColors(
-                        contentColor = ForestGreen
-                    )
-                ) {
-                    Text(
-                        text = "−",
-                        style = MaterialTheme.typography.titleLarge
-                    )
-                }
-
-                Text(
-                    text = quantity.toString(),
-                    modifier = Modifier.padding(horizontal = 4.dp),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = ForestGreen
-                )
-
-                TextButton(
-                    onClick = onAdd,
-                    modifier = Modifier.semantics {
-                        contentDescription = "Tambah satu ${product.name}"
-                    },
-                    colors = ButtonDefaults.textButtonColors(
-                        contentColor = ForestGreen
-                    )
-                ) {
-                    Text(
-                        text = "+",
-                        style = MaterialTheme.typography.titleLarge
-                    )
-                }
-            }
+            QuantityStepper(
+                quantity = quantity,
+                onDecrement = onRemove,
+                onIncrement = onAdd,
+                decrementDescription = "Kurangi satu ${product.name}",
+                incrementDescription = "Tambah satu ${product.name}"
+            )
         }
     }
 }
 
 @Composable
 private fun StoreInformationCard() {
-    val contactIsPlaceholder =
-        ShopInfo.whatsappNumber == ShopInfo.whatsappPlaceholder
-
+    val contactIsPlaceholder = ShopInfo.whatsappNumber == ShopInfo.whatsappPlaceholder
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = PaleMint)
+        shape = RoundedCornerShape(SabrinaRadius.Card),
+        colors = CardDefaults.cardColors(containerColor = SabrinaColors.PaleMint)
     ) {
         Column(
-            modifier = Modifier.padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            modifier = Modifier.padding(SabrinaSpacing.X4),
+            verticalArrangement = Arrangement.spacedBy(SabrinaSpacing.X3)
         ) {
             Text(
                 text = "Informasi toko",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = ForestGreen
+                color = SabrinaColors.ForestGreen
             )
-
-            StoreInfoRow(
-                label = "Jam operasional",
-                value = ShopInfo.operatingHours
-            )
-
+            StoreInfoRow(label = "Jam operasional", value = ShopInfo.operatingHours)
             StoreInfoRow(
                 label = "WhatsApp",
-                value = if (contactIsPlaceholder) {
-                    "Nomor belum ditambahkan"
-                } else {
-                    ShopInfo.whatsappNumber
-                }
+                value = if (contactIsPlaceholder) "Nomor belum ditambahkan" else ShopInfo.whatsappNumber
             )
-
             Text(
                 text = "Kontak toko akan ditampilkan setelah nomor WhatsApp diatur.",
                 style = MaterialTheme.typography.bodySmall,
-                color = LeafGreen
+                color = SabrinaColors.LeafGreen
             )
         }
     }
 }
 
 @Composable
-private fun StoreInfoRow(
-    label: String,
-    value: String
-) {
+private fun StoreInfoRow(label: String, value: String) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(Color.White.copy(alpha = 0.72f))
-            .padding(horizontal = 14.dp, vertical = 12.dp)
+            .clip(RoundedCornerShape(SabrinaRadius.Card))
+            .background(Color.White.copy(alpha = 0.82f))
+            .padding(horizontal = SabrinaSpacing.X3, vertical = SabrinaSpacing.X2)
     ) {
         Text(
             text = label,
             style = MaterialTheme.typography.labelMedium,
-            color = LeafGreen
+            color = SabrinaColors.LeafGreen
         )
-
         Text(
             text = value,
-            modifier = Modifier.padding(top = 3.dp),
+            modifier = Modifier.padding(top = SabrinaSpacing.X1),
             style = MaterialTheme.typography.bodyLarge,
             fontWeight = FontWeight.SemiBold,
-            color = ForestGreen
+            color = SabrinaColors.ForestGreen,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }
@@ -692,24 +559,23 @@ private fun CartSummaryBar(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = ForestGreen)
+            .padding(horizontal = SabrinaSpacing.X4, vertical = SabrinaSpacing.X2),
+        shape = RoundedCornerShape(SabrinaRadius.Card),
+        colors = CardDefaults.cardColors(containerColor = SabrinaColors.ForestGreen)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .padding(horizontal = SabrinaSpacing.X4, vertical = SabrinaSpacing.X3),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column {
+            Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = "$itemCount item di keranjang",
                     style = MaterialTheme.typography.labelLarge,
-                    color = Color.White.copy(alpha = 0.82f)
+                    color = Color.White
                 )
-
                 Text(
                     text = formatRupiah(totalRupiah),
                     style = MaterialTheme.typography.titleMedium,
@@ -717,27 +583,21 @@ private fun CartSummaryBar(
                     color = Color.White
                 )
             }
-
             Button(
                 onClick = onClick,
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(SabrinaRadius.Control),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color.White,
-                    contentColor = ForestGreen
+                    contentColor = SabrinaColors.ForestGreen
                 )
             ) {
-                Text(
-                    text = "Keranjang",
-                    fontWeight = FontWeight.Bold
-                )
+                Text("Keranjang", fontWeight = FontWeight.Bold)
             }
         }
     }
 }
 
 internal fun formatRupiah(amount: Int): String {
-    val formattedNumber =
-        NumberFormat.getIntegerInstance(Locale("id", "ID")).format(amount)
-
+    val formattedNumber = NumberFormat.getIntegerInstance(Locale.forLanguageTag("id-ID")).format(amount)
     return "Rp $formattedNumber"
 }
