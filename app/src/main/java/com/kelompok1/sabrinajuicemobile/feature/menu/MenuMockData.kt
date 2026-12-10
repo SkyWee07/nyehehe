@@ -1,13 +1,6 @@
 package com.kelompok1.sabrinajuicemobile.feature.menu
 
-data class MenuProduct(
-    val id: String,
-    val name: String,
-    val description: String,
-    val priceRupiah: Int,
-    val category: String,
-    val isAvailable: Boolean = true
-)
+import com.kelompok1.sabrinajuicemobile.domain.model.MenuProduct
 
 // Data ini hanya untuk prototipe UI.
 // Ganti dengan data backend setelah kontraknya tersedia.

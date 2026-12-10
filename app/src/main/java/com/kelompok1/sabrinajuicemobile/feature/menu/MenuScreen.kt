@@ -22,6 +22,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.MaterialTheme
@@ -55,23 +56,32 @@ import com.kelompok1.sabrinajuicemobile.ui.components.QuantityStepper
 import com.kelompok1.sabrinajuicemobile.ui.components.SabrinaRadius
 import com.kelompok1.sabrinajuicemobile.ui.components.SabrinaSpacing
 import com.kelompok1.sabrinajuicemobile.ui.theme.SabrinaColors
+import com.kelompok1.sabrinajuicemobile.domain.model.MenuProduct
 import java.text.NumberFormat
 import java.util.Locale
 
 @Composable
 fun MenuScreen(
+    products: List<MenuProduct>,
     quantities: Map<String, Int>,
     onAdd: (String) -> Unit,
     onRemove: (String) -> Unit,
-    onOpenCart: () -> Unit
+    onOpenCart: () -> Unit,
+    isLoading: Boolean,
+    errorMessage: String?,
+    dataSourceLabel: String?,
+    onRetry: () -> Unit,
+    onUseDemoData: () -> Unit,
+    accountActionLabel: String = "Masuk / daftar",
+    onAccountAction: () -> Unit = {}
 ) {
     val categories = listOf("Semua", "Teh", "Jeruk", "Jus Buah", "Susu", "Spesial")
 
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var selectedCategory by rememberSaveable { mutableStateOf("Semua") }
 
-    val filteredProducts = remember(searchQuery, selectedCategory) {
-        mockMenuProducts.filter { product ->
+    val filteredProducts = remember(products, searchQuery, selectedCategory) {
+        products.filter { product ->
             val matchesCategory = selectedCategory == "Semua" || product.category == selectedCategory
             val query = searchQuery.trim()
             val matchesSearch = query.isBlank() ||
@@ -82,7 +92,7 @@ fun MenuScreen(
     }
 
     val cartItemCount = quantities.values.sum()
-    val cartTotal = mockMenuProducts.sumOf { product ->
+    val cartTotal = products.sumOf { product ->
         product.priceRupiah * (quantities[product.id] ?: 0)
     }
 
@@ -112,6 +122,19 @@ fun MenuScreen(
             verticalArrangement = Arrangement.spacedBy(SabrinaSpacing.X3)
         ) {
             item { MenuHero() }
+
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("Akun pelanggan", color = SabrinaColors.ForestGreen, fontWeight = FontWeight.SemiBold)
+                    TextButton(onClick = onAccountAction) {
+                        Text(accountActionLabel, color = SabrinaColors.LeafGreen, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
 
             item {
                 ProductSearchField(
@@ -150,31 +173,150 @@ fun MenuScreen(
                             color = SabrinaColors.LeafGreen
                         )
                     }
-                    DemoBanner()
+                    dataSourceLabel?.let { label -> DemoBanner(label = label) }
                 }
             }
 
-            if (filteredProducts.isEmpty()) {
-                item { EmptySearchResult() }
-            } else {
-                items(items = filteredProducts, key = { product -> product.id }) { product ->
-                    MenuProductCard(
-                        product = product,
-                        quantity = quantities[product.id] ?: 0,
-                        onAdd = { onAdd(product.id) },
-                        onRemove = { onRemove(product.id) }
+            if (isLoading) {
+                item { MenuLoadingCard() }
+            } else if (errorMessage != null && products.isEmpty()) {
+                item {
+                    MenuLoadErrorCard(
+                        message = errorMessage,
+                        onRetry = onRetry,
+                        onUseDemoData = onUseDemoData
                     )
+                }
+            } else {
+                if (errorMessage != null) {
+                    item { MenuDemoWarningCard(onRetry = onRetry) }
+                }
+
+                if (filteredProducts.isEmpty()) {
+                    item { EmptySearchResult() }
+                } else {
+                    items(items = filteredProducts, key = { product -> product.id }) { product ->
+                        MenuProductCard(
+                            product = product,
+                            quantity = quantities[product.id] ?: 0,
+                            onAdd = { onAdd(product.id) },
+                            onRemove = { onRemove(product.id) }
+                        )
+                    }
                 }
             }
 
             item { StoreInformationCard() }
             item {
                 Text(
-                    text = "Menu dan ketersediaan pada prototipe ini masih menggunakan data contoh.",
+                    text = when {
+                        errorMessage != null && products.isNotEmpty() ->
+                            "Koneksi server gagal. Menu yang tampil adalah data contoh lokal."
+                        dataSourceLabel == "DATA API" ->
+                            "Menu dimuat dari server Sabrina Juice."
+                        dataSourceLabel == "DEMO LOKAL" ->
+                            "Menu yang tampil adalah data contoh lokal."
+                        else -> "Menu sedang dimuat dari server."
+                    },
                     modifier = Modifier.padding(horizontal = SabrinaSpacing.X1),
                     style = MaterialTheme.typography.bodySmall,
                     color = SabrinaColors.MutedText
                 )
+            }
+        }
+    }
+}
+
+@Composable
+private fun MenuLoadingCard() {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(SabrinaRadius.Card),
+        colors = CardDefaults.cardColors(containerColor = Color.White)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(SabrinaSpacing.X4),
+            horizontalArrangement = Arrangement.spacedBy(SabrinaSpacing.X3),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(24.dp),
+                color = SabrinaColors.LeafGreen,
+                strokeWidth = 2.dp
+            )
+            Text(
+                text = "Memuat menu dari server...",
+                style = MaterialTheme.typography.bodyMedium,
+                color = SabrinaColors.ForestGreen
+            )
+        }
+    }
+}
+
+@Composable
+private fun MenuLoadErrorCard(
+    message: String,
+    onRetry: () -> Unit,
+    onUseDemoData: () -> Unit
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(SabrinaRadius.Card),
+        colors = CardDefaults.cardColors(containerColor = Color.White)
+    ) {
+        Column(
+            modifier = Modifier.padding(SabrinaSpacing.X4),
+            verticalArrangement = Arrangement.spacedBy(SabrinaSpacing.X2)
+        ) {
+            Text(
+                text = "Menu belum dapat dimuat",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = SabrinaColors.ForestGreen
+            )
+            Text(
+                text = message,
+                style = MaterialTheme.typography.bodyMedium,
+                color = SabrinaColors.MutedText
+            )
+            PrimaryActionButton(
+                text = "Coba lagi",
+                onClick = onRetry,
+                modifier = Modifier.fillMaxWidth()
+            )
+            TextButton(
+                onClick = onUseDemoData,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Gunakan data demo lokal", color = SabrinaColors.ForestGreen)
+            }
+        }
+    }
+}
+
+@Composable
+private fun MenuDemoWarningCard(onRetry: () -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(SabrinaRadius.Card),
+        colors = CardDefaults.cardColors(containerColor = SabrinaColors.PaleCoral)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = SabrinaSpacing.X4, top = SabrinaSpacing.X2, bottom = SabrinaSpacing.X2),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "Server tidak terhubung; memakai data demo.",
+                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.bodySmall,
+                color = SabrinaColors.ForestGreen
+            )
+            TextButton(onClick = onRetry) {
+                Text("Coba lagi", color = SabrinaColors.ForestGreen)
             }
         }
     }

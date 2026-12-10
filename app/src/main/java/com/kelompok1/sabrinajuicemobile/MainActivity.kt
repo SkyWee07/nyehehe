@@ -19,7 +19,7 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             SabrinaJuiceMobileTheme {
-                CustomerApp()
+                ConnectedCustomerApp()
             }
         }
     }

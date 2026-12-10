@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
@@ -18,6 +19,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,36 +33,33 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.kelompok1.sabrinajuicemobile.feature.menu.MenuProduct
+import com.kelompok1.sabrinajuicemobile.domain.model.MenuProduct
 import com.kelompok1.sabrinajuicemobile.feature.menu.formatRupiah
 import com.kelompok1.sabrinajuicemobile.ui.components.AppPageHeader
-import com.kelompok1.sabrinajuicemobile.ui.components.DemoBanner
 import com.kelompok1.sabrinajuicemobile.ui.components.PrimaryActionButton
 import com.kelompok1.sabrinajuicemobile.ui.components.SabrinaRadius
 import com.kelompok1.sabrinajuicemobile.ui.components.SabrinaSpacing
 import com.kelompok1.sabrinajuicemobile.ui.theme.SabrinaColors
 
 @Composable
-fun CheckoutScreen(
+fun ConnectedCheckoutScreen(
     products: List<MenuProduct>,
     quantities: Map<String, Int>,
+    customerName: String,
+    whatsappNumber: String,
+    paymentMethod: String,
+    onPaymentMethodChange: (String) -> Unit,
+    isSubmitting: Boolean,
+    submitError: String?,
     onBack: () -> Unit,
-    onSubmit: (
-        customerName: String,
-        whatsappNumber: String,
-        note: String
-    ) -> Unit
+    onSubmit: (note: String, paymentMethod: String) -> Unit
 ) {
-    var customerName by rememberSaveable { mutableStateOf("") }
-    var whatsappNumber by rememberSaveable { mutableStateOf("") }
     var orderNote by rememberSaveable { mutableStateOf("") }
-    var submitAttempted by rememberSaveable { mutableStateOf(false) }
 
     val itemCount = products.sumOf { product -> quantities[product.id] ?: 0 }
     val totalRupiah = products.sumOf { product ->
         product.priceRupiah * (quantities[product.id] ?: 0)
     }
-    val nameIsInvalid = submitAttempted && customerName.isBlank()
 
     Scaffold(containerColor = SabrinaColors.Cream) { innerPadding ->
         if (products.isEmpty()) {
@@ -104,26 +103,24 @@ fun CheckoutScreen(
                     onBack = onBack
                 )
 
-                DemoBanner()
-                Spacer(modifier = Modifier.height(SabrinaSpacing.X4))
-
-                CheckoutTextField(
-                    value = customerName,
-                    onValueChange = { customerName = it },
-                    label = "Nama pelanggan *",
-                    isError = nameIsInvalid,
-                    errorMessage = if (nameIsInvalid) "Nama wajib diisi." else null
-                )
-
-                Spacer(modifier = Modifier.height(SabrinaSpacing.X4))
-
-                CheckoutTextField(
-                    value = whatsappNumber,
-                    onValueChange = { whatsappNumber = it },
-                    label = "Nomor WhatsApp (opsional)",
-                    placeholder = "Contoh: 081234567890",
-                    keyboardType = KeyboardType.Phone
-                )
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(SabrinaRadius.Card),
+                    colors = CardDefaults.cardColors(containerColor = SabrinaColors.PaleMint)
+                ) {
+                    Column(modifier = Modifier.padding(SabrinaSpacing.X4)) {
+                        Text("Pesanan atas nama", color = SabrinaColors.LeafGreen, style = MaterialTheme.typography.bodySmall)
+                        Text(
+                            text = customerName.ifBlank { "Akun pelanggan" },
+                            color = SabrinaColors.ForestGreen,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                        if (whatsappNumber.isNotBlank() && whatsappNumber != "-") {
+                            Text(whatsappNumber, color = SabrinaColors.MutedText, style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                }
 
                 Spacer(modifier = Modifier.height(SabrinaSpacing.X4))
 
@@ -137,6 +134,39 @@ fun CheckoutScreen(
 
                 Spacer(modifier = Modifier.height(SabrinaSpacing.X5))
 
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(SabrinaRadius.Card),
+                    colors = CardDefaults.cardColors(containerColor = Color.White)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(SabrinaSpacing.X4),
+                        verticalArrangement = Arrangement.spacedBy(SabrinaSpacing.X2)
+                    ) {
+                        Text(
+                            text = "Metode pembayaran",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = SabrinaColors.ForestGreen
+                        )
+                        PaymentChoiceRow("Tunai saat ambil", paymentMethod == "cash") {
+                            onPaymentMethodChange("cash")
+                        }
+                        PaymentChoiceRow("QRIS", paymentMethod == "qris") {
+                            onPaymentMethodChange("qris")
+                        }
+                        if (paymentMethod == "qris") {
+                            Text(
+                                text = "QRIS berlaku 5 menit. Tunjukkan bukti pembayaran ke kasir untuk verifikasi.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = SabrinaColors.LeafGreen
+                            )
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(SabrinaSpacing.X5))
+
                 OrderSummaryCard(
                     products = products,
                     quantities = quantities,
@@ -146,37 +176,53 @@ fun CheckoutScreen(
 
                 Spacer(modifier = Modifier.height(SabrinaSpacing.X4))
 
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(SabrinaRadius.Card),
-                    colors = CardDefaults.cardColors(containerColor = SabrinaColors.PaleMint)
-                ) {
-                    Text(
-                        text = "Mode demo lokal. Pesanan belum dikirim ke toko dan nomor antrean belum dibuat.",
-                        modifier = Modifier.padding(SabrinaSpacing.X4),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = SabrinaColors.ForestGreen
-                    )
+                if (!submitError.isNullOrBlank()) {
+                    Text(submitError, style = MaterialTheme.typography.bodyMedium, color = SabrinaColors.Error)
                 }
 
                 Spacer(modifier = Modifier.height(SabrinaSpacing.X4))
 
                 PrimaryActionButton(
-                    text = "Lihat konfirmasi lokal",
-                    onClick = {
-                        submitAttempted = true
-                        if (customerName.isNotBlank()) {
-                            onSubmit(
-                                customerName.trim(),
-                                whatsappNumber.trim(),
-                                orderNote.trim()
-                            )
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth()
+                    text = if (isSubmitting) "Mengirim pesanan…" else "Kirim pesanan",
+                    onClick = { onSubmit(orderNote.trim(), paymentMethod) },
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = !isSubmitting
                 )
             }
         }
+    }
+}
+
+/** Compatibility wrapper used by the old local-demo route while MainActivity migrates. */
+@Composable
+fun CheckoutScreen(
+    products: List<MenuProduct>,
+    quantities: Map<String, Int>,
+    onBack: () -> Unit,
+    onSubmit: (customerName: String, whatsappNumber: String, note: String) -> Unit
+) {
+    ConnectedCheckoutScreen(
+        products = products,
+        quantities = quantities,
+        customerName = "",
+        whatsappNumber = "",
+        paymentMethod = "cash",
+        onPaymentMethodChange = {},
+        isSubmitting = false,
+        submitError = null,
+        onBack = onBack,
+        onSubmit = { note, _ -> onSubmit("", "", note) }
+    )
+}
+
+@Composable
+private fun PaymentChoiceRow(title: String, selected: Boolean, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
+        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically
+    ) {
+        RadioButton(selected = selected, onClick = onClick)
+        Text(text = title, color = SabrinaColors.ForestGreen)
     }
 }
 

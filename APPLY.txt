@@ -1,0 +1,7 @@
+Sabrina Juice customer Android API integration
+
+Extract this archive into the root of the Android project and allow folder/file merging. It contains only the Android customer app source, app Gradle configuration, Android manifest, the version catalog, and the product DTO unit test.
+
+Excluded: backend files, local.properties, .idea, build outputs, and credentials.
+
+After applying, sync Gradle and run ./gradlew testDebugUnitTest assembleDebug on a machine with the Android SDK installed. Customer login/orders/history/QRIS require api.php to be uploaded on InfinityFree first; this package does not deploy or modify that backend.

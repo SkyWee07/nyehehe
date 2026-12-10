@@ -33,7 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.kelompok1.sabrinajuicemobile.feature.menu.MenuProduct
+import com.kelompok1.sabrinajuicemobile.domain.model.MenuProduct
 import com.kelompok1.sabrinajuicemobile.feature.menu.formatRupiah
 import com.kelompok1.sabrinajuicemobile.ui.components.AppPageHeader
 import com.kelompok1.sabrinajuicemobile.ui.components.PrimaryActionButton
